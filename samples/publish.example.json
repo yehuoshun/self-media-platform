@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "demo-ep3",
+  "episode": 3,
+  "name": "示例系列 · 第 3 期｜示例标题",
+  "video": "成片.mp4",
+  "durationSec": 612,
+  "requiredTags": ["示例账号"],
+  "schedule": "2026-12-18T18:00:00+08:00",
+  "covers": {
+    "3x4": "封面/cover-3x4.png",
+    "4x3": "封面/cover-4x3.png",
+    "16x9": "封面/cover-16x9.jpg"
+  },
+  "platforms": {
+    "bilibili": {
+      "covers": ["16x9"],
+      "title": "示例标题：这场为什么输在中场",
+      "desc": "开场一段介绍。\n\n站点：https://example.com/post/3?utm_source=bilibili&utm_medium=video&utm_campaign=demo-ep3\n\n章节：\n00:00 开场\n01:20 换人\n",
+      "tags": ["示例账号", "足球", "战术"]
+    },
+    "xhs": {
+      "covers": ["3x4"],
+      "title": "这场的换人晚了一步",
+      "body": "跟朋友讲这周看的这场：为什么两次换人之后，中场反而更空了。\n\n例子一、例子二、踩过的坑。",
+      "topics": ["示例账号", "足球"]
+    },
+    "douyin": {
+      "covers": ["4x3"],
+      "title": "换人晚了一步，中场就空了",
+      "body": "同一件事，短视频版：三个镜头说清。",
+      "topics": ["示例账号", "足球", "战术"]
+    },
+    "channels": {
+      "covers": ["4x3"],
+      "shortTitle": "换人晚了一步",
+      "body": "视频号版描述。",
+      "topics": ["示例账号"]
+    },
+    "youtube": {
+      "covers": ["16x9"],
+      "title": "Demo Episode 3 — Why the midfield collapsed",
+      "desc": "Link: https://example.com/post/3?utm_source=youtube&utm_medium=video&utm_campaign=demo-ep3",
+      "tags": ["示例账号", "football", "tactics"]
+    },
+    "x": {
+      "covers": [],
+      "text": "换人晚了一步，中场就空了。拆了三个回合：https://example.com/post/3?utm_source=x&utm_medium=video&utm_campaign=demo-ep3"
+    },
+    "threads": {
+      "covers": [],
+      "text": "同一期的 Threads 版，完整成片，站点链接带 utm_source=threads。",
+      "topic": "示例话题"
+    }
+  }
+}
