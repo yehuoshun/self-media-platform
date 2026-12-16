@@ -50,7 +50,7 @@ const { validate, PLATFORMS, len } = await import(pathToFileURL(path.join(plugin
 
 ## 五、2026-12-16 范围收窄
 
-第一版按麦田的十个平台全铺了一遍，boss 说「我目前只要 B站 小红书 抖音」，于是砍到三家：
+第一版按麦田的十个平台全铺了一遍，后来明确「只接 B站 小红书 抖音」，于是砍到三家：
 
 | 砍掉的 | 原规则来源 |
 |---|---|
