@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from publish_gate.check import check_project, text_len  # noqa: E402
+from media_platform.check import check_project, text_len  # noqa: E402
 
 
 def box(btype, payload=b""):
