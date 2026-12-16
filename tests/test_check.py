@@ -70,6 +70,16 @@ class GateTest(unittest.TestCase):
         report = self.run_check()
         self.assertTrue(report.ok, self.messages(report))
 
+    def test_all_three_platforms_pass(self):
+        self.doc["platforms"] = {
+            "xhs": {"title": "标题", "body": "正文", "topics": ["a"], "covers": ["3x4"]},
+            "douyin": {"title": "标题", "body": "正文", "topics": ["a"], "covers": ["4x3"]},
+            "bilibili": {"title": "标题", "desc": "简介", "tags": ["#账号"], "covers": ["16x9"]},
+        }
+        report = self.run_check()
+        self.assertTrue(report.ok, self.messages(report))
+        self.assertEqual(len(report.rows), 3)
+
     def test_moov_at_tail_is_blocked(self):
         make_mp4(self.dir / "成片.mp4", faststart=False)
         report = self.run_check()
@@ -85,6 +95,21 @@ class GateTest(unittest.TestCase):
         (self.dir / "封面" / "cover-16x9.jpg").unlink()
         report = self.run_check()
         self.assertTrue(any("covers.16x9" in m for m in self.messages(report)))
+
+    def test_declared_duration_mismatch_warns(self):
+        # 成片 60 秒、publish.json 写 300 秒 → 提醒（多半是传错片）
+        self.doc["durationSec"] = 300
+        self.doc["platforms"] = {
+            "bilibili": {"title": "标题", "desc": "简介", "tags": ["#账号"], "covers": ["16x9"]}
+        }
+        report = self.run_check()
+        self.assertTrue(report.ok)
+        self.assertTrue(any("durationSec" in m for m in self.messages(report, "warn")))
+
+    def test_declared_duration_matches(self):
+        self.doc["durationSec"] = 60
+        report = self.run_check()
+        self.assertFalse(any("durationSec" in m for m in self.messages(report, "warn")))
 
     def test_bad_version(self):
         self.doc["version"] = 2
@@ -107,6 +132,14 @@ class GateTest(unittest.TestCase):
         self.assertFalse(report.ok)
         self.assertTrue(any("超过上限 20" in m for m in self.messages(report)))
 
+    def test_douyin_title_over_limit_is_error(self):
+        self.doc["platforms"] = {
+            "douyin": {"title": "一" * 31, "body": "正文", "topics": [], "covers": ["4x3"]}
+        }
+        report = self.run_check()
+        self.assertFalse(report.ok)
+        self.assertTrue(any("超过上限 30" in m for m in self.messages(report)))
+
     def test_unverified_limit_only_warns(self):
         # B站标题上限 80 未复核：超了报 ⚠️，不拦发布
         self.doc["platforms"] = {
@@ -116,28 +149,11 @@ class GateTest(unittest.TestCase):
         self.assertTrue(report.ok)
         self.assertTrue(any("超过上限 80" in m for m in self.messages(report, "warn")))
 
-    def test_channels_short_title_floor(self):
-        self.doc["platforms"] = {
-            "channels": {"shortTitle": "短", "body": "描述", "topics": [], "covers": ["4x3"]}
-        }
-        report = self.run_check()
-        self.assertTrue(any("至少 6 字" in m for m in self.messages(report)))
-
     def test_text_len_counts_code_points(self):
         self.assertEqual(text_len("中文ab"), 4)
         self.assertEqual(text_len("🎬"), 1)          # 码点，不是 UTF-16 长度 2
         self.assertEqual(text_len("中文", weighted=True), 4)
         self.assertEqual(text_len("ab", weighted=True), 2)
-
-    def test_x_weighted_limit(self):
-        self.doc["platforms"] = {"x": {"text": "一" * 141}}  # 141*2 = 282 > 280
-        report = self.run_check()
-        self.assertTrue(any("超过上限 280" in m for m in self.messages(report)))
-
-    def test_x_at_limit_passes(self):
-        self.doc["platforms"] = {"x": {"text": "一" * 140}}  # 280，正好
-        report = self.run_check()
-        self.assertTrue(report.ok, self.messages(report))
 
     # ---------- 话题 / 链接 / 引流 ----------
 
@@ -170,9 +186,9 @@ class GateTest(unittest.TestCase):
         report = self.run_check()
         self.assertTrue(any("Claude" in m for m in self.messages(report)))
 
-    def test_traffic_bait_on_channels(self):
+    def test_traffic_bait_on_douyin(self):
         self.doc["platforms"] = {
-            "channels": {"shortTitle": "看这条视频", "body": "想要的私信我", "topics": [], "covers": ["4x3"]}
+            "douyin": {"title": "看这条视频", "body": "想要的私信我", "topics": [], "covers": ["4x3"]}
         }
         report = self.run_check()
         self.assertTrue(any("私信" in m for m in self.messages(report)))
@@ -189,14 +205,6 @@ class GateTest(unittest.TestCase):
         }
         report = self.run_check(account="账号")
         self.assertTrue(any("第一个标签" in m for m in self.messages(report, "warn")))
-
-    # ---------- 时长 / 体积 ----------
-
-    def test_threads_video_too_long(self):
-        make_mp4(self.dir / "成片.mp4", duration_ms=400_000)  # 400 秒 > 300
-        self.doc["platforms"] = {"threads": {"text": "帖子"}}
-        report = self.run_check()
-        self.assertTrue(any("超过 300 秒" in m for m in self.messages(report)))
 
     def test_cli_json_shape(self):
         self.doc["platforms"] = {"bilibili": {"title": "标题", "desc": "简介", "tags": ["#账号"], "covers": ["16x9"]}}

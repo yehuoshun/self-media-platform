@@ -140,7 +140,6 @@ def check_project(root, account=None):
             add("error", "", f"covers.{key} 指向的封面不存在：{rel}")
 
     video = doc.get("video")
-    duration = None
     if not video:
         add("error", "", "缺 video（成片路径）")
     else:
@@ -152,11 +151,14 @@ def check_project(root, account=None):
             info = probe_mp4(video_abs)
             if info["error"]:
                 add("warn", "", f"成片头部读取失败：{info['error']}")
-            elif info["faststart"] is False:
-                add("error", "", f"成片 {video_rel} 不是 faststart（moov 在文件尾），"
-                                 "用 ffmpeg -c copy -movflags +faststart 重新封装")
-            duration = info.get("duration_sec")
-            size_mb = video_abs.stat().st_size / (1024 * 1024)
+            else:
+                if info["faststart"] is False:
+                    add("error", "", f"成片 {video_rel} 不是 faststart（moov 在文件尾），"
+                                     "用 ffmpeg -c copy -movflags +faststart 重新封装")
+                declared = doc.get("durationSec")
+                actual = info.get("duration_sec")
+                if declared and actual and abs(float(declared) - actual) > 2:
+                    add("warn", "", f"durationSec 写的是 {declared} 秒，成片实际 {actual:.0f} 秒（传错片了？）")
 
     required_tags = doc.get("requiredTags") or []
     if account and account not in required_tags:
@@ -235,10 +237,6 @@ def check_project(root, account=None):
             missing = [u for u in urls if "utm_campaign" not in u]
             if missing:
                 add("warn", tag, f"{len(missing)} 条链接没带 utm_campaign（站点转化归不到这一期）")
-        links_max = rule.get("linksMax")
-        if links_max is not None and len(urls) > links_max:
-            add("error", tag, f"链接 {len(urls)} 条，最多 {links_max} 条")
-
         if rule.get("banTrafficBait"):
             for word in TRAFFIC_BAIT:
                 if word in all_text:
@@ -247,32 +245,6 @@ def check_project(root, account=None):
             for word in FOREIGN_AI_NAMES:
                 if re.search(rf"(?<![A-Za-z]){re.escape(word)}(?![A-Za-z])", all_text):
                     add("error", tag, f"出现海外模型名「{word}」，用「AI / Agent」代称")
-
-        ban_chars = rule.get("banChars")
-        if ban_chars:
-            for char in ban_chars:
-                if char in all_text:
-                    add("error", tag, f"文字里不能有「{char}」")
-
-        # 时长与体积
-        max_sec = rule.get("videoMaxSec")
-        plat_video = payload.get("video")
-        if max_sec and video:
-            use = plat_video or video
-            use_rel = _norm(use)
-            sec = duration
-            if plat_video:
-                info = probe_mp4(base / use_rel)
-                sec = info.get("duration_sec")
-            if sec and sec > max_sec:
-                add("error", tag, f"{use_rel} 时长 {int(sec)} 秒，超过 {max_sec} 秒")
-        max_mb = rule.get("fileMaxMB")
-        if max_mb and video:
-            use_rel = _norm(plat_video or video)
-            if use_rel in files:
-                mb = (base / use_rel).stat().st_size / (1024 * 1024)
-                if mb > max_mb:
-                    add("error", tag, f"{use_rel} {mb:.0f}MB，超过 {max_mb}MB（先转一版专用的）")
 
         manual = "待你点发布" if rule.get("manual") else "自动提交"
         cover_note = "封面 " + ("+".join(payload.get("covers") or []) or "无")

@@ -44,6 +44,27 @@ const { validate, PLATFORMS, len } = await import(pathToFileURL(path.join(plugin
 ## 四、还差的（下一步候选，按价值排序）
 
 1. **`make.py`**：把「发布素材.md」按 `make-publish.mjs` 的切节规则转成 `publish.json`，直接吃现在写口播稿的 md 流程。
-2. **规则复核**：把 `verified: False` 的几条（B站标题 80、B站简介 2000、小红书正文 1000、YouTube 简介 5000）对着平台后台核对，改 `verified` 并写上日期。
+2. **规则复核**：把 `verified: False` 的几条（B站标题 80、B站简介 2000、小红书正文 1000）对着平台后台核对，改 `verified` 并写上日期。
 3. **接 `football-copy-check`**：那边出稿，这边出 `publish.json` 并跑一遍闸门，串成一条命令。
 4. **faststart 自动修**：`ffmpeg -c copy -movflags +faststart` 封装一层，闸门报错时可一键重封装（现在只是告诉你命令）。
+
+## 五、2026-12-16 范围收窄
+
+第一版按麦田的十个平台全铺了一遍，boss 说「我目前只要 B站 小红书 抖音」，于是砍到三家：
+
+| 砍掉的 | 原规则来源 |
+|---|---|
+| 视频号 `channels` | `shortTitle` 6–16（SKILL.md） |
+| 快手 `kuaishou` | 标题 ≤30、正文 ≤1000（测试 mock） |
+| 知乎 `zhihu` | 标题 ≤50、正文 ≤2000、话题 ≤10（测试 mock） |
+| YouTube `youtube` | 标题 ≤100、简介 ≤5000、禁 `<>` |
+| X `x` | 加权计字 280 |
+| Instagram `instagram` | caption ≤2200、话题 ≤30、≤20 分钟、≤1GB |
+| Threads `threads` | text ≤500、≤5 分钟、链接 ≤5 条 |
+
+跟着一起删的还有只在上述平台生效的校验分支：`videoMaxSec`、`fileMaxMB`、`linksMax`、`banChars`、加权计字（`text_len(weighted=True)` 保留，有测试，是通用工具函数）。理由同上——没人用的分支就是以后要拆的死代码。
+
+要恢复某个平台：`rules.py` 加回一项，把上表对应行搬回 `tests/`，`README.md` 的平台表加一行即可。规则原文仍在麦田 `skills/maitian-publish/SKILL.md` 与 `tests/zhihu-publish.test.mjs` 的 mock 里。
+
+顺手补的一条校验：`durationSec` 声明值与成片实际时长差超过 2 秒报 ⚠️——防「传错片」这种事故，用上了 `mvhd` 解析出来的时长，不再让它白读。
+
