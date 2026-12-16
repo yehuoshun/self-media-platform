@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""publish-gate 命令行入口。
+"""自媒体管理平台 命令行入口。
 
     python cli.py check <工程目录或 publish.json> [--account 账号名] [--json]
     python cli.py rules [平台id]
@@ -19,8 +19,8 @@ for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8", errors="replace")
 
-from publish_gate.check import check_project  # noqa: E402
-from publish_gate.rules import PLATFORMS  # noqa: E402
+from media_platform.check import check_project  # noqa: E402
+from media_platform.rules import PLATFORMS  # noqa: E402
 
 
 def cmd_check(args):
@@ -59,7 +59,7 @@ def cmd_rules(args):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="publish-gate", description="发布素材门禁校验")
+    parser = argparse.ArgumentParser(prog="media-platform", description="发布素材门禁校验")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_check = sub.add_parser("check", help="校验一期发布工程")

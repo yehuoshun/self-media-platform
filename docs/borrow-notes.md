@@ -1,4 +1,4 @@
-# 借鉴对照：mdldm-maitian → publish-gate
+# 借鉴对照：mdldm-maitian → self-media-platform
 
 参照版本：`CzzzzzzJ/mdldm-maitian` @ `9848a3c`（2026-12-11，v0.5.0 之后）。所有引用都指该版本的路径。
 
