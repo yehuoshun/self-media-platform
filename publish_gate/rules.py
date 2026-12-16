@@ -1,5 +1,9 @@
 """平台发布规则表。
 
+**当前只接三家：B站 / 小红书 / 抖音**（boss 2026-12-16 明确范围）。
+其余平台（视频号、快手、知乎、YouTube、X、Instagram、Threads）的规则曾在第一版，
+已按范围收窄移除；要加回来照下面的结构补一项 + 补 tests + 在 docs/borrow-notes.md 写依据。
+
 字段含义（与 mdldm-maitian 插件 bundle.js 的 PLATFORMS 结构对齐）：
   fields[字段] = {min, max, verified, source}
   maxTopics      话题数上限（None = 不校验）
@@ -56,88 +60,9 @@ PLATFORMS = {
         "banForeignAiNames": True,
         "coverKeys": ["4x3", "3x4"],
     },
-    "channels": {
-        "name": "视频号",
-        "manual": True,
-        "fields": {
-            "shortTitle": {"min": 6, "max": 16, "verified": True, "source": "maitian-skill"},
-        },
-        "maxTopics": None,
-        "linksAllowed": False,
-        "banTrafficBait": True,
-        "banForeignAiNames": True,
-        "coverKeys": ["4x3", "3x4"],
-    },
-    "kuaishou": {
-        "name": "快手",
-        "manual": True,
-        "optional": True,
-        "fields": {
-            "title": {"max": 30, "verified": True, "source": "maitian-mock"},
-            "body": {"min": 1, "max": 1000, "verified": True, "source": "maitian-mock"},
-        },
-        "maxTopics": None,
-        "linksAllowed": False,
-        "banTrafficBait": True,
-        "banForeignAiNames": True,
-        "coverKeys": ["3x4"],
-    },
-    "zhihu": {
-        "name": "知乎",
-        "manual": True,
-        "optional": True,
-        "fields": {
-            "title": {"max": 50, "verified": True, "source": "maitian-mock"},
-            "body": {"max": 2000, "verified": True, "source": "maitian-mock"},
-        },
-        "maxTopics": 10,
-        "linksAllowed": True,
-        "coverKeys": ["16x9", "4x3", "3x4"],
-    },
-    "youtube": {
-        "name": "YouTube",
-        "fields": {
-            "title": {"max": 100, "verified": True, "source": "maitian-skill"},
-            "desc": {"max": 5000, "verified": False, "source": "platform"},
-        },
-        "banChars": "<>",
-        "linksAllowed": True,
-        "utmRequired": True,
-        "coverKeys": ["16x9"],
-    },
-    "x": {
-        "name": "X",
-        "fields": {
-            "text": {"max": 280, "weighted": True, "verified": True, "source": "maitian-skill"},
-        },
-        "linksAllowed": True,
-        "coverKeys": [],
-    },
-    "instagram": {
-        "name": "Instagram",
-        "fields": {
-            "caption": {"max": 2200, "verified": True, "source": "maitian-skill"},
-        },
-        "maxTopics": 30,
-        "linksAllowed": False,
-        "videoMaxSec": 1200,
-        "fileMaxMB": 1024,
-        "coverKeys": ["16x9", "4x3"],
-    },
-    "threads": {
-        "name": "Threads",
-        "fields": {
-            "text": {"max": 500, "verified": True, "source": "maitian-skill"},
-        },
-        "maxTopics": 1,
-        "linksAllowed": True,
-        "linksMax": 5,
-        "videoMaxSec": 300,
-        "coverKeys": [],
-    },
 }
 
-# 国内四家 + 快手：不放链接、不放引导话术、不写海外模型厂商名
+# 小红书 / 抖音：不放引导话术、不写海外模型厂商名
 TRAFFIC_BAIT = [
     "微信", "威信", "vx", "VX", "加V", "加我", "私信", "公众号",
     "评论区领", "去主页", "主页领", "主页有", "领取资料", "扣扣", "QQ群",
@@ -147,6 +72,9 @@ FOREIGN_AI_NAMES = [
     "Claude", "ChatGPT", "GPT-4", "GPT4", "GPT5", "OpenAI", "Anthropic",
     "Gemini", "Midjourney", "Stable Diffusion", "Sora", "Copilot", "Llama",
 ]
+
+# 发布顺序：先竖版（小红书、抖音），最后横版 B站
+PLATFORM_ORDER = ["xhs", "douyin", "bilibili"]
 
 
 def platform_rule(platform_id):
