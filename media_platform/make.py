@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import tempfile
@@ -70,7 +71,12 @@ def _number(value: str, path: Path, line: int, field: str, integer: bool = False
     pattern = r"\d+" if integer else r"\d+(?:\.\d+)?"
     if not re.fullmatch(pattern, value):
         raise _error(path, line, f"{field} 必须是非负数字")
-    return int(value) if integer else (int(value) if "." not in value else float(value))
+    if integer or "." not in value:
+        return int(value)
+    number = float(value)
+    if not math.isfinite(number):
+        raise _error(path, line, f"{field} 数值过大，无法安全写入 JSON")
+    return number
 
 
 def _parse_multiline(lines: list[str], index: int, path: Path, field: str) -> tuple[str, int]:

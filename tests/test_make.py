@@ -76,6 +76,11 @@ class MakeTests(unittest.TestCase):
         with self.assertRaisesRegex(MakeError, r"相对路径"):
             parse_markdown(GOOD.replace("3x4: cover.png", "3x4: /cover.png"), "素材.md")
 
+    def test_rejects_duration_that_would_become_infinity(self):
+        text = GOOD.replace("durationSec: 12", "durationSec: " + "9" * 400 + ".0")
+        with self.assertRaisesRegex(MakeError, r"durationSec 数值过大"):
+            parse_markdown(text, "素材.md")
+
     def test_failed_make_does_not_leave_partial_output(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
