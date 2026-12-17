@@ -40,7 +40,12 @@ python cli.py check /path/to/工程目录 --json
 # 看规则表
 python cli.py rules
 python cli.py rules xhs
+
+# 从 Markdown 发布素材生成 publish.json
+python cli.py make samples/publish-material.example.md --out /path/to/工程目录
 ```
+
+`make` 只按 [docs/make-contract.md](docs/make-contract.md) 做确定性字段映射：解析 UTF-8 Markdown、规范化相对路径、组装 `version=1` 的 `publish.json`，不生成文案、不处理媒体、不登录或发布。解析失败会报告素材行号，并不会留下半成品输出；生成后再运行 `check` 执行平台规则校验。
 
 退出码：`0` 通过（可能带提醒）、`1` 有会被拦的问题、`2` 用法错。
 

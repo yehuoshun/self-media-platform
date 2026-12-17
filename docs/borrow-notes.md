@@ -27,7 +27,7 @@
 | `src/metrics.mjs` / `followers.mjs` | 靠 `__vue__`、`__reactFiber`、`videoInfo` 扒平台内部结构 | 与平台改版赛跑，天生持续维修；数据回收不是这个仓的问题 |
 | `src/web.mjs` 大屏 | 网页看板 + 口令 + Cloudflare Access | 已有 `data-dashboard`，不重复造 |
 | `src/feishu.mjs` | 文字 → 飞书卡片 | 通知归调度侧，不归闸门 |
-| `make-publish.mjs` 的 md→json 解析 | 从「发布素材.md」抠字段 | 值得做，但那是「生成」不是「校验」。这一版先只做闸门；要做就照 `:36-59` 的切节 / `field()` / `splitTopics()` 逻辑另起一个 `make.py` |
+| `make-publish.mjs` 的 md→json 解析 | 从「发布素材.md」抠字段 | `media_platform/make.py` 按本仓冻结的 `docs/make-contract.md` 严格解析；只做确定性字段映射，不复制平台校验规则、不登录发布 |
 
 ## 三、它最有价值的一条判断（也是这个仓存在的理由）
 

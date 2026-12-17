@@ -2,6 +2,7 @@
 """自媒体管理平台 命令行入口。
 
     python cli.py check <工程目录或 publish.json> [--account 账号名] [--json]
+    python cli.py make <发布素材.md> --out <工程目录>
     python cli.py rules [平台id]
 
 退出码：0 通过（可能带提醒），1 有会被拦的问题，2 用法错。
@@ -20,6 +21,7 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
 
 from media_platform.check import check_project  # noqa: E402
+from media_platform.make import MakeError, make_publish  # noqa: E402
 from media_platform.rules import PLATFORMS  # noqa: E402
 
 
@@ -45,6 +47,16 @@ def cmd_check(args):
     return 0 if report.ok else 1
 
 
+def cmd_make(args):
+    try:
+        target = make_publish(args.source, args.out)
+    except (MakeError, OSError, UnicodeError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    print(target)
+    return 0
+
+
 def cmd_rules(args):
     if not args.platform:
         for pid, rule in PLATFORMS.items():
@@ -67,6 +79,11 @@ def main(argv=None):
     p_check.add_argument("--account", help="每个平台第一个标签要含的账号名")
     p_check.add_argument("--json", action="store_true", help="输出 JSON，给别的脚本吃")
     p_check.set_defaults(func=cmd_check)
+
+    p_make = sub.add_parser("make", help="从 Markdown 发布素材生成 publish.json")
+    p_make.add_argument("source", help="发布素材 Markdown 路径")
+    p_make.add_argument("--out", required=True, help="输出工程目录")
+    p_make.set_defaults(func=cmd_make)
 
     p_rules = sub.add_parser("rules", help="看规则表")
     p_rules.add_argument("platform", nargs="?", help="平台 id，不给就列全部")
