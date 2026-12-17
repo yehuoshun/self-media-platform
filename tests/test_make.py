@@ -50,6 +50,24 @@ class MakeTests(unittest.TestCase):
         with self.assertRaisesRegex(MakeError, r"列表.*空项"):
             parse_markdown(GOOD.replace("topics: 账号, 足球", "topics: 账号,,足球"), "素材.md")
 
+    def test_rejects_whitespace_in_field_names(self):
+        for malformed in ("name : 示例", " name: 示例"):
+            with self.assertRaisesRegex(MakeError, r"键名格式无效"):
+                parse_markdown(GOOD.replace("name: 示例", malformed), "素材.md")
+
+    def test_rejects_empty_covers_and_repeated_skip_sections(self):
+        empty_covers = GOOD.replace("3x4: cover.png\n", "")
+        with self.assertRaises(MakeError) as raised:
+            parse_markdown(empty_covers, "素材.md")
+        self.assertRegex(
+            str(raised.exception),
+            rf"素材\.md:{len(empty_covers.splitlines())}: 缺少 ## covers 区块或封面",
+        )
+
+        repeated_skip = GOOD[:GOOD.index("## xhs")] + "## skip\nxhs: 暂停\n## skip\ndouyin: 暂停\n"
+        with self.assertRaisesRegex(MakeError, r"重复 skip 区块"):
+            parse_markdown(repeated_skip, "素材.md")
+
     def test_missing_duplicate_and_cover_path_errors(self):
         with self.assertRaisesRegex(MakeError, r":16: 缺少顶层字段：name"):
             parse_markdown(GOOD.replace("name: 示例\n", ""), "素材.md")

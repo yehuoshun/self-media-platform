@@ -59,9 +59,9 @@ def _relative_path(value: str, path: Path, line: int, field: str) -> str:
 def _scalar(line_text: str, path: Path, line: int) -> tuple[str, str]:
     if ":" not in line_text:
         raise _error(path, line, "应为 键: 值 格式")
-    key, value = line_text.split(":", 1)
-    key = key.strip()
-    if not key or key != key.strip() or " " in key:
+    raw_key, value = line_text.split(":", 1)
+    key = raw_key.strip()
+    if not key or raw_key != key or any(char.isspace() for char in key):
         raise _error(path, line, "键名格式无效")
     return key, value.strip()
 
@@ -116,13 +116,15 @@ def parse_markdown(text: str, source: str | Path = "素材.md") -> dict[str, Any
             title = raw[3:].strip()
             if title not in ("covers", "skip", *PLATFORMS):
                 raise _error(path, lineno, f"未知平台或区块：{title}")
-            if title == "covers" and covers:
+            if title == "covers" and covers_section_line is not None:
                 raise _error(path, lineno, "重复 covers 区块")
-            if title != "covers" and title in platform_lines:
+            if title == "skip" and skip_section_line is not None:
+                raise _error(path, lineno, "重复 skip 区块")
+            if title not in ("covers", "skip") and title in platform_lines:
                 raise _error(path, lineno, f"重复平台块：{title}")
             if title == "covers" and platforms:
                 raise _error(path, lineno, "covers 区块必须位于平台块之前")
-            if title != "covers" and not covers:
+            if title != "covers" and covers_section_line is None:
                 raise _error(path, lineno, "平台块之前必须先声明 covers 区块")
             section = title
             if title == "covers":
