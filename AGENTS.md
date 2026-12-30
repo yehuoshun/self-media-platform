@@ -14,6 +14,7 @@
 - **不碰浏览器、不登录、不发布**：执行层不归这个仓。
 - **零第三方依赖**：只用标准库。`requirements.txt` 不存在不是遗漏。
 - **规则必须标来源**：往 `media_platform/rules.py` 加规则，`source` 只能是 `maitian-skill` / `maitian-mock` / `platform`，依据写进 `docs/borrow-notes.md`。没核对过的写 `verified: False`（只提醒不拦），核对过才翻 true。
+- 仓库内每个代码文件和 Markdown 文件均不得超过 300 行；超出时按职责拆分，门面保留原公开名。
 
 ## 目录
 
