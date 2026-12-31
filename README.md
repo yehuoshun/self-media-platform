@@ -29,17 +29,17 @@
 
 ```bash
 # 校验一期工程目录（目录里有 publish.json）
-python cli.py check /path/to/工程目录
+python script/cli.py check /path/to/工程目录
 
 # 顺带检查每个平台第一个标签是不是含账号名
-python cli.py check /path/to/工程目录 --account 我的账号名
+python script/cli.py check /path/to/工程目录 --account 我的账号名
 
 # 给别的脚本吃
-python cli.py check /path/to/工程目录 --json
+python script/cli.py check /path/to/工程目录 --json
 
 # 看规则表
-python cli.py rules
-python cli.py rules xhs
+python script/cli.py rules
+python script/cli.py rules xhs
 ```
 
 退出码：`0` 通过（可能带提醒）、`1` 有会被拦的问题、`2` 用法错。
@@ -109,6 +109,7 @@ python cli.py rules xhs
 
 ```bash
 python -m unittest discover -s tests -v
+python script/cli.py check samples/publish.example.json --json
 ```
 
 21 个用例覆盖：faststart 判定、缺文件、版本号、三家平台各一遍、声明时长与实际成片比对、未复核规则只警告、码点计数、标题超限、话题上限、链接与话术红线、`skip` 不算错、标签首位。

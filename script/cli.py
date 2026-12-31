@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""自媒体管理平台 命令行入口。
+"""自媒体管理平台 CLI 实现；从仓库根目录运行 `python script/cli.py`。
 
-    python cli.py check <工程目录或 publish.json> [--account 账号名] [--json]
-    python cli.py rules [平台id]
+    python script/cli.py check <工程目录或 publish.json> [--account 账号名] [--json]
+    python script/cli.py rules [平台id]
 
 退出码：0 通过（可能带提醒），1 有会被拦的问题，2 用法错。
 """
@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 # Windows 控制台默认 GBK，❌/⚠️ 会 UnicodeEncodeError；统一走 UTF-8
 for stream in (sys.stdout, sys.stderr):
