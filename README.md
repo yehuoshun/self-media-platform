@@ -112,4 +112,4 @@ python -m unittest discover -s tests -v
 python script/cli.py check samples/publish.example.json --json
 ```
 
-30 个用例覆盖：faststart 判定、缺文件、版本号、三家平台各一遍、声明时长与实际成片比对、未复核规则只警告、码点计数、标题超限、话题上限、链接与话术红线、`skip` 不算错、标签首位、畸形 `publish.json` 不崩（平台块 / covers / platforms / 非数字 durationSec / 非列表 topics 与 covers / 非字符串封面 key / requiredTags、隐藏文件名）。
+32 个用例覆盖：faststart 判定、缺文件、版本号、三家平台各一遍、声明时长与实际成片比对、未复核规则只警告、码点计数、标题超限、话题上限、链接与话术红线、`skip` 不算错、标签首位（B站 tags、小红书/抖音 topics）、畸形 `publish.json` 不崩（平台块 / covers / platforms / 非数字 durationSec / 非列表 topics 与 covers / 非字符串封面 key / requiredTags、隐藏文件名）。

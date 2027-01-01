@@ -247,15 +247,16 @@ def check_project(root, account=None):
         if max_topics is not None and isinstance(topics, list) and len(topics) > max_topics:
             add("error", tag, f"话题 {len(topics)} 个，最多 {max_topics} 个（多的不会变成话题）")
 
-        # 标签首位放账号名
+        # 标签首位放账号名（B站用 tags，小红书 / 抖音用 topics）
         tags = payload.get("tags")
         if tags is not None and not isinstance(tags, list):
             add("error", tag, "tags 不是列表")
-        if isinstance(tags, list) and tags:
-            first = str(tags[0]).lstrip("#@")
+        tag_list = tags if isinstance(tags, list) and tags else topics
+        if isinstance(tag_list, list) and tag_list:
+            first = str(tag_list[0]).lstrip("#@")
             for want_tag in required_tags:
                 if want_tag.lstrip("#@") not in first:
-                    add("warn", tag, f"第一个标签是「{tags[0]}」，requiredTags 要求含「{want_tag}」")
+                    add("warn", tag, f"第一个标签是「{tag_list[0]}」，requiredTags 要求含「{want_tag}」")
 
         # 正文里的链接 / 引流 / 厂商名
         chunks = _platform_texts(payload)

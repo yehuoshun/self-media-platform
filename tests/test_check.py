@@ -276,6 +276,20 @@ class GateTest(unittest.TestCase):
         self.assertTrue(report.ok)
         self.assertTrue(any("requiredTags 不是列表" in m for m in self.messages(report, "warn")))
 
+    def test_required_tag_first_on_xhs_topics(self):
+        self.doc["platforms"] = {
+            "xhs": {"title": "标题", "body": "正文", "topics": ["别人"], "covers": ["3x4"]}
+        }
+        report = self.run_check(account="账号")
+        self.assertTrue(any("第一个标签" in m for m in self.messages(report, "warn")))
+
+    def test_required_tag_first_on_douyin_topics(self):
+        self.doc["platforms"] = {
+            "douyin": {"title": "标题", "body": "正文", "topics": ["#账号"], "covers": ["4x3"]}
+        }
+        report = self.run_check(account="账号")
+        self.assertFalse(any("第一个标签" in m for m in self.messages(report, "warn")))
+
 
 if __name__ == "__main__":
     unittest.main()
