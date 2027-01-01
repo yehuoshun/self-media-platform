@@ -213,6 +213,69 @@ class GateTest(unittest.TestCase):
         self.assertEqual(report.pid, "ep1")
         self.assertEqual(len(report.rows), 1)
 
+    # ---------- 畸形 publish.json 不崩 ----------
+
+    def test_platform_block_not_object_is_error(self):
+        self.doc["platforms"] = {"xhs": "hello"}
+        report = self.run_check()
+        self.assertFalse(report.ok)
+        self.assertTrue(any("不是对象" in m for m in self.messages(report)))
+
+    def test_platforms_not_object_is_error(self):
+        self.doc["platforms"] = ["xhs"]
+        report = self.run_check()
+        self.assertFalse(report.ok)
+        self.assertTrue(any("platforms 不是对象" in m for m in self.messages(report)))
+
+    def test_covers_not_object_is_error(self):
+        self.doc["covers"] = ["封面/cover-3x4.png"]
+        report = self.run_check()
+        self.assertFalse(report.ok)
+        self.assertTrue(any("covers 不是对象" in m for m in self.messages(report)))
+
+    def test_duration_not_number_warns(self):
+        self.doc["durationSec"] = "sixty"
+        self.doc["platforms"] = {
+            "bilibili": {"title": "标题", "desc": "简介", "tags": ["#账号"], "covers": ["16x9"]}
+        }
+        report = self.run_check()
+        self.assertTrue(report.ok)
+        self.assertTrue(any("durationSec 不是数字" in m for m in self.messages(report, "warn")))
+
+    def test_topics_not_list_is_error(self):
+        self.doc["platforms"] = {"douyin": {"title": "标题", "topics": "abc", "covers": ["4x3"]}}
+        report = self.run_check()
+        self.assertFalse(report.ok)
+        self.assertTrue(any("topics 不是列表" in m for m in self.messages(report)))
+
+    def test_platform_covers_not_list_is_error(self):
+        self.doc["platforms"] = {"xhs": {"title": "标题", "covers": "3x4"}}
+        report = self.run_check()
+        self.assertFalse(report.ok)
+        self.assertTrue(any("covers 不是列表" in m for m in self.messages(report)))
+
+    def test_hidden_cover_file_found(self):
+        (self.dir / ".hidden.png").write_bytes(b"fake")
+        self.doc["covers"]["3x4"] = "./.hidden.png"
+        self.doc["platforms"] = {"xhs": {"title": "标题", "body": "正文", "topics": [], "covers": ["3x4"]}}
+        report = self.run_check()
+        self.assertTrue(report.ok, self.messages(report))
+
+    def test_cover_key_not_string_is_error(self):
+        self.doc["platforms"] = {"xhs": {"title": "标题", "covers": [{"a": 1}]}}
+        report = self.run_check()
+        self.assertFalse(report.ok)
+        self.assertTrue(any("不是比例 key" in m for m in self.messages(report)))
+
+    def test_required_tags_not_list_warns(self):
+        self.doc["requiredTags"] = "账号"
+        self.doc["platforms"] = {
+            "bilibili": {"title": "标题", "desc": "简介", "tags": ["#账号"], "covers": ["16x9"]}
+        }
+        report = self.run_check()
+        self.assertTrue(report.ok)
+        self.assertTrue(any("requiredTags 不是列表" in m for m in self.messages(report, "warn")))
+
 
 if __name__ == "__main__":
     unittest.main()

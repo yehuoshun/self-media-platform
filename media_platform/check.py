@@ -89,7 +89,10 @@ def _walk_files(root):
 
 
 def _norm(path):
-    return str(path).replace("\\", "/").lstrip("./")
+    p = str(path).replace("\\", "/")
+    while p.startswith("./"):
+        p = p[2:]
+    return p
 
 
 def _platform_texts(payload):
@@ -134,6 +137,9 @@ def check_project(root, account=None):
         add("warn", "", "缺 name（大屏和飞书卡片靠它显示）")
 
     covers = doc.get("covers") or {}
+    if not isinstance(covers, dict):
+        add("error", "", "covers 不是对象（应为 {比例: 路径}）")
+        covers = {}
     declared_covers = {k: _norm(v) for k, v in covers.items()}
     for key, rel in declared_covers.items():
         if rel not in files:
@@ -157,14 +163,26 @@ def check_project(root, account=None):
                                      "用 ffmpeg -c copy -movflags +faststart 重新封装")
                 declared = doc.get("durationSec")
                 actual = info.get("duration_sec")
-                if declared and actual and abs(float(declared) - actual) > 2:
-                    add("warn", "", f"durationSec 写的是 {declared} 秒，成片实际 {actual:.0f} 秒（传错片了？）")
+                if declared and actual:
+                    try:
+                        declared_sec = float(declared)
+                    except (TypeError, ValueError):
+                        add("warn", "", f"durationSec 不是数字：{declared!r}（跳过时长比对）")
+                    else:
+                        if abs(declared_sec - actual) > 2:
+                            add("warn", "", f"durationSec 写的是 {declared} 秒，成片实际 {actual:.0f} 秒（传错片了？）")
 
     required_tags = doc.get("requiredTags") or []
+    if not isinstance(required_tags, list):
+        add("warn", "", "requiredTags 不是列表，已忽略")
+        required_tags = []
     if account and account not in required_tags:
         required_tags = list(required_tags) + [account]
 
     platforms = doc.get("platforms") or {}
+    if not isinstance(platforms, dict):
+        add("error", "", "platforms 不是对象（应为 {平台id: 块}）")
+        platforms = {}
     if not platforms:
         add("error", "", "platforms 是空的，没有要发的地方")
 
@@ -175,19 +193,27 @@ def check_project(root, account=None):
             continue
         tag = rule["name"]
 
-        if payload.get("skip"):
-            add("info", tag, f"跳过：{payload['skip']}")
-            continue
         if not isinstance(payload, dict):
             add("error", tag, "这个平台块不是对象")
             continue
+        if payload.get("skip"):
+            add("info", tag, f"跳过：{payload['skip']}")
+            continue
 
         # 封面：先要求引用合法，再看首选比例在不在
-        for cover_key in payload.get("covers") or []:
-            if cover_key not in declared_covers:
+        cover_refs = payload.get("covers")
+        if cover_refs is None:
+            cover_refs = []
+        elif not isinstance(cover_refs, list):
+            add("error", tag, "covers 不是列表")
+            cover_refs = []
+        for cover_key in cover_refs:
+            if not isinstance(cover_key, str):
+                add("error", tag, f"封面 {cover_key!r} 不是比例 key")
+            elif cover_key not in declared_covers:
                 add("error", tag, f"封面 {cover_key} 没有在 covers 里定义")
         want = (rule.get("coverKeys") or [None])[0]
-        if want and want in declared_covers and want not in (payload.get("covers") or []):
+        if want and want in declared_covers and want not in cover_refs:
             add("error", tag, f"封面里有 {want}，但这个平台没引用它")
 
         # 字段长度
@@ -214,13 +240,17 @@ def check_project(root, account=None):
                 add(level, tag, f"{label} {count} 字，超过上限 {limit}{suffix}")
 
         # 话题数
-        topics = payload.get("topics") or []
+        topics = payload.get("topics")
+        if topics is not None and not isinstance(topics, list):
+            add("error", tag, "topics 不是列表")
         max_topics = rule.get("maxTopics")
         if max_topics is not None and isinstance(topics, list) and len(topics) > max_topics:
             add("error", tag, f"话题 {len(topics)} 个，最多 {max_topics} 个（多的不会变成话题）")
 
         # 标签首位放账号名
         tags = payload.get("tags")
+        if tags is not None and not isinstance(tags, list):
+            add("error", tag, "tags 不是列表")
         if isinstance(tags, list) and tags:
             first = str(tags[0]).lstrip("#@")
             for want_tag in required_tags:
@@ -247,7 +277,7 @@ def check_project(root, account=None):
                     add("error", tag, f"出现海外模型名「{word}」，用「AI / Agent」代称")
 
         manual = "待你点发布" if rule.get("manual") else "自动提交"
-        cover_note = "封面 " + ("+".join(payload.get("covers") or []) or "无")
+        cover_note = "封面 " + ("+".join(str(k) for k in cover_refs) or "无")
         rows.append((tag, "，".join(field_notes) or "无字段", cover_note, manual))
 
     return Report(findings, rows, name, pid)
